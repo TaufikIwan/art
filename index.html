@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A clean, white, cursor-reactive generative artwork studio with dot glue, spider-web structures, and multiple art models."
+    />
+    <title>White Web Atelier</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="hero">
+        <div>
+          <p class="kicker">Interactive generative art studio</p>
+          <h1>White Web Atelier</h1>
+          <p class="lede">
+            Place dots, glue them into living spider-web structures, and switch between strange art
+            models that react to cursor pressure, distance, drag velocity, and seeded randomness.
+          </p>
+        </div>
+        <div class="hero__actions">
+          <button id="newComposition" class="primary" type="button">New composition</button>
+          <button id="exportArt" type="button">Export PNG</button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="canvas-card" aria-label="Artwork canvas">
+          <div class="canvas-toolbar">
+            <div>
+              <span id="artStatus">dot-glue web · 0 nodes · seed alba-1049</span>
+              <small>Click adds dots · drag paints glue · hold Shift to erase nearby nodes</small>
+            </div>
+            <button id="clearNodes" class="ghost" type="button">Clear dots</button>
+          </div>
+          <canvas id="artCanvas"></canvas>
+          <div class="cursor-readout" id="cursorReadout">x 0.50 · y 0.50 · glue 0%</div>
+        </section>
+
+        <aside class="studio-panel" aria-label="Artwork controls">
+          <section class="panel-section">
+            <h2>Art model</h2>
+            <div class="model-grid" id="modelGrid">
+              <label>
+                <input type="radio" name="model" value="web" checked />
+                <span>
+                  <strong>Dot-glue spider web</strong>
+                  Connects user dots with elastic adhesive threads.
+                </span>
+              </label>
+              <label>
+                <input type="radio" name="model" value="constellation" />
+                <span>
+                  <strong>Constellation nerves</strong>
+                  Nervous star maps with cursor-sensitive synapses.
+                </span>
+              </label>
+              <label>
+                <input type="radio" name="model" value="topography" />
+                <span>
+                  <strong>Paper topography</strong>
+                  Fine contour lines growing around your dot islands.
+                </span>
+              </label>
+              <label>
+                <input type="radio" name="model" value="crystal" />
+                <span>
+                  <strong>Crystal fracture</strong>
+                  Angular Voronoi-like shards from placed anchors.
+                </span>
+              </label>
+              <label>
+                <input type="radio" name="model" value="calligraphy" />
+                <span>
+                  <strong>Ink-calligraphy field</strong>
+                  Hairline strokes that orbit the web like handwriting.
+                </span>
+              </label>
+              <label>
+                <input type="radio" name="model" value="swarm" />
+                <span>
+                  <strong>Swarm bloom</strong>
+                  Particle insects weaving silk around glue zones.
+                </span>
+              </label>
+            </div>
+          </section>
+
+          <section class="panel-section">
+            <h2>Dot and glue tools</h2>
+            <div class="tool-grid">
+              <label class="check-card"><input id="uniteDots" type="checkbox" checked /> Unite dots</label>
+              <label class="check-card"><input id="showDots" type="checkbox" checked /> Show dot bodies</label>
+              <label class="check-card"><input id="stickyGlue" type="checkbox" checked /> Sticky glue trails</label>
+              <label class="check-card"><input id="symmetry" type="checkbox" /> Mirror placement</label>
+            </div>
+            <label class="control">
+              <span>Glue strength <output id="glueStrengthOut">72</output></span>
+              <input id="glueStrength" type="range" min="0" max="100" value="72" />
+            </label>
+            <label class="control">
+              <span>Connection distance <output id="connectDistanceOut">210</output></span>
+              <input id="connectDistance" type="range" min="70" max="420" value="210" />
+            </label>
+            <label class="control">
+              <span>Dot gravity <output id="dotGravityOut">38</output></span>
+              <input id="dotGravity" type="range" min="-100" max="100" value="38" />
+            </label>
+          </section>
+
+          <section class="panel-section">
+            <h2>Image detail</h2>
+            <label class="control">
+              <span>Detail level <output id="detailOut">82</output></span>
+              <input id="detail" type="range" min="15" max="100" value="82" />
+            </label>
+            <label class="control">
+              <span>Thread density <output id="threadDensityOut">66</output></span>
+              <input id="threadDensity" type="range" min="0" max="100" value="66" />
+            </label>
+            <label class="control">
+              <span>Noise grain <output id="grainOut">28</output></span>
+              <input id="grain" type="range" min="0" max="100" value="28" />
+            </label>
+            <label class="control">
+              <span>Cursor influence <output id="cursorInfluenceOut">84</output></span>
+              <input id="cursorInfluence" type="range" min="0" max="100" value="84" />
+            </label>
+            <label class="control">
+              <span>Seed phrase</span>
+              <input id="seed" type="text" value="alba-1049" spellcheck="false" />
+            </label>
+            <label class="control">
+              <span>Accent palette</span>
+              <select id="palette">
+                <option value="graphite">Graphite + porcelain</option>
+                <option value="bone">Bone + oxidized gold</option>
+                <option value="aqua">White + surgical aqua</option>
+                <option value="rose">Milk white + bruised rose</option>
+                <option value="sumi">Sumi ink laboratory</option>
+              </select>
+            </label>
+          </section>
+
+          <section class="panel-section instructions">
+            <h2>Gestures</h2>
+            <ul>
+              <li><strong>Click</strong> empty space to add a dot anchor.</li>
+              <li><strong>Drag</strong> to paint invisible glue that pulls threads together.</li>
+              <li><strong>Shift + click/drag</strong> erases nearby dots.</li>
+              <li><strong>Mouse wheel</strong> changes the web's phase tension.</li>
+              <li><strong>R</strong> randomizes, <strong>C</strong> clears, <strong>E</strong> exports.</li>
+            </ul>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
