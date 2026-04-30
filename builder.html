@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A clean, aesthetic 3D voxel builder. Sculpt cube-by-cube artwork with a calm palette, soft shadows, and a minimal studio interface."
+    />
+    <title>Voxel Atelier · 3D Builder</title>
+    <link rel="stylesheet" href="builder.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="loading" class="loading">
+      <div class="loading__pulse"></div>
+      <span>Preparing the studio…</span>
+    </div>
+
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="Back to White Web Atelier">
+        <span class="brand__mark" aria-hidden="true"></span>
+        <span class="brand__text">
+          <strong>Voxel Atelier</strong>
+          <small>3D builder · cube-by-cube artwork</small>
+        </span>
+      </a>
+
+      <div class="topbar__actions">
+        <button id="undoBtn" class="ghost" type="button" title="Undo (Ctrl+Z)">Undo</button>
+        <button id="redoBtn" class="ghost" type="button" title="Redo (Ctrl+Shift+Z)">Redo</button>
+        <button id="clearBtn" class="ghost" type="button" title="Clear scene">Clear</button>
+        <button id="saveBtn" type="button" title="Download .json">Save</button>
+        <button id="loadBtn" type="button" title="Load .json">Load</button>
+        <button id="exportBtn" class="primary" type="button" title="Export PNG">Export PNG</button>
+        <input id="loadInput" type="file" accept="application/json,.json" hidden />
+      </div>
+    </header>
+
+    <main class="stage">
+      <canvas id="scene" aria-label="3D builder canvas"></canvas>
+
+      <aside class="panel panel--left" aria-label="Tools and palette">
+        <section class="panel__section">
+          <h2>Tool</h2>
+          <div class="tool-grid">
+            <button class="tool" data-tool="build" aria-pressed="true" title="Build (B)">
+              <span class="tool__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M3 8 12 3l9 5-9 5Zm0 8 9 5 9-5M3 12l9 5 9-5"/></svg>
+              </span>
+              <span>Build</span>
+              <kbd>B</kbd>
+            </button>
+            <button class="tool" data-tool="erase" title="Erase (E)">
+              <span class="tool__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M14 5 5 14a3 3 0 0 0 0 4l1 1h8l8-8a3 3 0 0 0 0-4l-4-4a3 3 0 0 0-4 0Z"/><path d="m9 10 6 6"/></svg>
+              </span>
+              <span>Erase</span>
+              <kbd>E</kbd>
+            </button>
+            <button class="tool" data-tool="paint" title="Paint (P)">
+              <span class="tool__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M19 5a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h6"/><path d="M14 14v4a3 3 0 0 0 3 3 3 3 0 0 0 3-3v-2a4 4 0 0 0-4-4Z"/></svg>
+              </span>
+              <span>Paint</span>
+              <kbd>P</kbd>
+            </button>
+            <button class="tool" data-tool="picker" title="Eyedropper (I)">
+              <span class="tool__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="m4 20 4-1 9-9-3-3-9 9-1 4Z"/><path d="m13 7 4-4 4 4-4 4"/></svg>
+              </span>
+              <span>Pick</span>
+              <kbd>I</kbd>
+            </button>
+          </div>
+        </section>
+
+        <section class="panel__section">
+          <h2>Palette</h2>
+          <div class="palette" id="palette" role="listbox" aria-label="Color palette"></div>
+          <label class="custom-color">
+            <input id="customColor" type="color" value="#f4a261" />
+            <span>Custom color</span>
+          </label>
+        </section>
+
+        <section class="panel__section">
+          <h2>Scene</h2>
+          <label class="control">
+            <span>Grid size <output id="gridOut">24</output></span>
+            <input id="gridSize" type="range" min="8" max="48" step="2" value="24" />
+          </label>
+          <label class="check">
+            <input id="showGrid" type="checkbox" checked />
+            <span>Show grid</span>
+          </label>
+          <label class="check">
+            <input id="showShadows" type="checkbox" checked />
+            <span>Soft shadows</span>
+          </label>
+          <label class="control">
+            <span>Background</span>
+            <div class="bg-grid" id="backgrounds"></div>
+          </label>
+        </section>
+      </aside>
+
+      <aside class="panel panel--right" aria-label="Stats">
+        <section class="panel__section">
+          <h2>Studio</h2>
+          <dl class="stats">
+            <div><dt>Voxels</dt><dd id="statCount">0</dd></div>
+            <div><dt>Tool</dt><dd id="statTool">Build</dd></div>
+            <div><dt>Color</dt><dd id="statColor"><span class="swatch" id="statSwatch"></span><code id="statHex">#f4a261</code></dd></div>
+            <div><dt>Cell</dt><dd id="statCell">—</dd></div>
+          </dl>
+        </section>
+
+        <section class="panel__section">
+          <h2>Controls</h2>
+          <ul class="hints">
+            <li><kbd>Click</kbd> place / paint / erase</li>
+            <li><kbd>Right-drag</kbd> orbit · <kbd>Scroll</kbd> zoom</li>
+            <li><kbd>Shift</kbd>+<kbd>Click</kbd> erase from any tool</li>
+            <li><kbd>1</kbd>–<kbd>9</kbd> palette swatch</li>
+            <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> redo</li>
+          </ul>
+        </section>
+      </aside>
+
+      <footer class="status" aria-live="polite">
+        <span id="hint">Tip · place your first cube on the grid to begin.</span>
+      </footer>
+    </main>
+
+    <script type="module" src="builder.js"></script>
+  </body>
+</html>
